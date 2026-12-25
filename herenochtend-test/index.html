@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<!-- Gemaakt met hans-kit tools/schil.js. Niet hier wijzigen: pas schil.json van de app aan en maak opnieuw. -->
+<!-- Gemaakt met tools/schil.js van de app. Niet hier wijzigen: maak opnieuw. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -27,6 +27,24 @@
 <body>
 <div id="laden" role="status"><img src="icoon.png" alt=""><p>TEST Ochtend wordt geopend</p><p id="traag" hidden>Dit duurt lang. Controleer je internet of <a id="direct" target="_blank" rel="noopener">open de app zonder schil</a>.</p></div>
 <iframe id="app" title="TEST Ochtend" allow="camera; clipboard-write; web-share" hidden></iframe>
+<script>
+  (function () {
+    var SLEUTELS = ["herenochtend-test.gas.v1","herenochtend-test.code","herenochtend-test.toestel","herenochtend-test.barbonnen"], GOOGLE = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/, frame = document.getElementById('app');
+    function uitEigenFrame(w) { for (var i = 0; w && i < 6; i++) { if (w === frame.contentWindow) return true; if (w === w.parent) return false; w = w.parent; } return false; }
+    window.addEventListener('message', function (e) {
+      var d = e.data, uit;
+      if (!d || d.kluis !== 1 || typeof d.nr !== 'number' || !GOOGLE.test(e.origin) || !e.source || !uitEigenFrame(e.source)) return;
+      uit = { kluis: 1, nr: d.nr, doe: d.doe, sleutel: d.sleutel, ok: false };
+      try {
+        if (d.doe === 'haal') { uit.alles = {}; SLEUTELS.forEach(function (k) { var w = localStorage.getItem(k); if (w !== null) uit.alles[k] = w; }); uit.ok = true; }
+        else if (SLEUTELS.indexOf(d.sleutel) < 0) return;
+        else if (d.doe === 'zet' && typeof d.waarde === 'string' && d.waarde.length <= 200000) { localStorage.setItem(d.sleutel, d.waarde); uit.ok = localStorage.getItem(d.sleutel) === d.waarde; }
+        else if (d.doe === 'wis') { localStorage.removeItem(d.sleutel); uit.ok = true; }
+      } catch (f) { uit.ok = false; }
+      e.source.postMessage(uit, e.origin);
+    });
+  })();
+</script>
 <script>
   (function () {
     var ADRES = 'https://script.google.com/macros/s/AKfycbxxwzamJuuSvUbOLSnPGGtfZTVmjwqydvIuoFTsV2iFjnNXpQYxGsOFiFZ0kOdYOocO/exec';
