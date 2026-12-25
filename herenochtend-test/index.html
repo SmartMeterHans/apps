@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<!-- Gemaakt met hans-kit tools/schil.js. Niet hier wijzigen: pas schil.json van de app aan en maak opnieuw. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#354a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TEST Ochtend">
+<title>TEST Ochtend</title>
+<link rel="apple-touch-icon" href="icoon.png">
+<link rel="icon" type="image/png" href="icoon.png">
+<link rel="manifest" href="app.webmanifest">
+<style>
+  html,body{margin:0;height:100%;background:#e6edf4;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1d2d3e}
+  #laden{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+  #laden img{width:88px;height:88px;border-radius:20px}
+  #laden p{margin:0}
+  iframe{position:relative;display:block;width:100%;height:100vh;height:100dvh;border:0;opacity:0}
+  iframe.klaar{opacity:1}
+  [hidden]{display:none!important}   /* anders ligt het onzichtbare frame over de link bij traag internet */
+  a{color:#0a6ed1}
+</style>
+</head>
+<body>
+<div id="laden" role="status"><img src="icoon.png" alt=""><p>TEST Ochtend wordt geopend</p><p id="traag" hidden>Dit duurt lang. Controleer je internet of <a id="direct" target="_blank" rel="noopener">open de app zonder schil</a>.</p></div>
+<iframe id="app" title="TEST Ochtend" allow="camera; clipboard-write; web-share" hidden></iframe>
+<script>
+  (function () {
+    var ADRES = 'https://script.google.com/macros/s/AKfycbxxwzamJuuSvUbOLSnPGGtfZTVmjwqydvIuoFTsV2iFjnNXpQYxGsOFiFZ0kOdYOocO/exec';
+    var app = document.getElementById('app'), traag = document.getElementById('traag');
+    // Alleen wat achter ? staat gaat mee (bijv. ?bon=12); het adres zelf ligt vast.
+    var doel = ADRES + location.search;
+    document.getElementById('direct').href = doel;
+    var wekker = setTimeout(function () { traag.hidden = false; app.hidden = true; }, 20000);
+    app.addEventListener('load', function () {
+      clearTimeout(wekker); app.hidden = false; app.className = 'klaar';
+      document.getElementById('laden').style.display = 'none';
+    });
+    app.hidden = false; app.src = doel;
+  })();
+</script>
+</body>
+</html>

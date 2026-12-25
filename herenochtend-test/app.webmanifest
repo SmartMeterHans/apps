@@ -1,0 +1,17 @@
+{
+  "name": "TEST Ochtend",
+  "short_name": "TEST Ochtend",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6edf4",
+  "theme_color": "#354a5f",
+  "icons": [
+    {
+      "src": "icoon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
