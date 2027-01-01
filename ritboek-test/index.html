@@ -27,6 +27,26 @@
 <body>
 <div id="laden" role="status"><img src="icoon.png" alt=""><p>TEST Ritboek wordt geopend</p><p id="traag" hidden>Dit duurt lang. Controleer je internet of <a id="direct" target="_blank" rel="noopener">open de app zonder schil</a>.</p></div>
 <iframe id="app" title="TEST Ritboek" allow="camera; clipboard-write; web-share; geolocation; screen-wake-lock" hidden></iframe>
+<div id="eerst" role="dialog" aria-labelledby="eerst-kop" hidden style="position:fixed;inset:0;z-index:10;overflow:auto;background:#e6edf4;padding:32px 24px;text-align:center">
+  <img src="icoon.png" alt="" style="width:88px;height:88px;border-radius:20px">
+  <h1 id="eerst-kop" style="font-size:22px;margin:16px 0 8px">Zet TEST Ritboek eerst op je beginscherm</h1>
+  <p style="margin:0 auto;max-width:340px">Meld je daarna aan via het icoon. Wat je hier in de browser invult, kent het icoon niet.</p>
+  <ol style="max-width:320px;margin:20px auto;padding-left:24px;text-align:left;line-height:2">
+    <li>Tik op Deel (het vierkant met het pijltje omhoog).</li>
+    <li>Kies <b>Zet op beginscherm</b> en tik op Voeg toe.</li>
+    <li>Sluit deze pagina en open TEST Ritboek via het icoon.</li>
+  </ol>
+  <button id="eerst-toch" type="button" style="font:inherit;color:#0a6ed1;background:none;border:0;padding:12px;text-decoration:underline">Toch hier in de browser verder</button>
+</div>
+<script>
+  /* Op de iPhone hebben de browser en het icoon elk een eigen geheugen: wie zich in de browser aanmeldt, is dat in het icoon niet.
+     navigator.standalone bestaat alleen op iPhone en iPad: false = in de browser, true = via het icoon. */
+  (function () {
+    var eerst = document.getElementById('eerst');
+    if (navigator.standalone === false) eerst.hidden = false;
+    document.getElementById('eerst-toch').addEventListener('click', function () { eerst.hidden = true; });
+  })();
+</script>
 <script>
   /* Kluis: bewaart op dit adres wat de app niet zelf kan bewaren (in het frame van Google vergeet de iPhone alles na sluiten).
      Antwoordt alleen aan een pagina van een Google-script in het eigen frame, en kent alleen de sleutels van deze app.
