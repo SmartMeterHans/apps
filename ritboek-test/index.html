@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <!-- Gemaakt met hans-kit tools/schil.js. Niet hier wijzigen: pas schil.json van de app aan en maak opnieuw. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if ('standalone' in navigator) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';</script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#15202b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -50,8 +51,10 @@
 <script>
   /* Kluis: bewaart op dit adres wat de app niet zelf kan bewaren (in het frame van Google vergeet de iPhone alles na sluiten).
      Antwoordt alleen aan een pagina van een Google-script in het eigen frame, en kent alleen de sleutels van deze app.
-     De inhoud wordt nooit getoond of uitgevoerd. */
+     De inhoud wordt nooit getoond of uitgevoerd. Staat de schil zelf in een frame van een andere site, dan blijft de kluis dicht:
+     die site kan het frame van de app naar een eigen Google-script sturen en zo de inlog opvragen. */
   (function () {
+    if (window.top !== window.self) return;
     var SLEUTELS = ["ritboek-test_token","ritboek-test_gps","ritboek-test_rtklein","ritboek-test_fltmode","ritboek-test_fix"], GOOGLE = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/, frame = document.getElementById('app');
     function uitEigenFrame(w) { for (var i = 0; w && i < 6; i++) { if (w === frame.contentWindow) return true; if (w === w.parent) return false; w = w.parent; } return false; }
     window.addEventListener('message', function (e) {
@@ -60,7 +63,7 @@
       uit = { kluis: 1, nr: d.nr, doe: d.doe, sleutel: d.sleutel, ok: false };
       try {
         if (d.doe === 'haal') { uit.alles = {}; SLEUTELS.forEach(function (k) { var w = localStorage.getItem(k); if (w !== null) uit.alles[k] = w; }); uit.ok = true; }
-        else if (SLEUTELS.indexOf(d.sleutel) < 0) return;
+        else if (SLEUTELS.indexOf(d.sleutel) < 0) uit.ok = false;   // wel antwoorden, zodat de app weet dat het niet bewaard is
         else if (d.doe === 'zet' && typeof d.waarde === 'string' && d.waarde.length <= 200000) { localStorage.setItem(d.sleutel, d.waarde); uit.ok = localStorage.getItem(d.sleutel) === d.waarde; }
         else if (d.doe === 'wis') { localStorage.removeItem(d.sleutel); uit.ok = true; }
       } catch (f) { uit.ok = false; }
